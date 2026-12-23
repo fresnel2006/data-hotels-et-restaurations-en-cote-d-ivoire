@@ -1,0 +1,5 @@
+relationship 4557ce4b-5533-45de-8ba2-6e58a0bc1c8a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: covid_ci_mois.mois
+	toColumn: LocalDateTable_29f4374d-851c-4197-a173-ea3b1e2b0dbe.Date
+

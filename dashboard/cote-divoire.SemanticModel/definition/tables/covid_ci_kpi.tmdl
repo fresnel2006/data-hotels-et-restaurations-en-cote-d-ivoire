@@ -1,0 +1,60 @@
+table covid_ci_kpi
+	lineageTag: e9e04975-9723-4666-91e9-b3729b247051
+
+	measure 'Cas confirmés' = MAX(covid_ci_kpi[cas_confirmes])
+		formatString: #,0.00
+		lineageTag: 22e26785-3a86-4e6c-a55f-bae968444eeb
+
+	measure Décès = MAX(covid_ci_kpi[deces])
+		formatString: #,0
+		lineageTag: 8d3a4f1a-92f9-4172-afb8-a9bcea23d467
+
+	measure 'Personnes vaccinées' = MAX(covid_ci_kpi[personnes_vaccinees])
+		formatString: #,0.00
+		lineageTag: 852319f9-ce56-4aeb-96d3-547c78c536bd
+
+	column cas_confirmes
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 25d0c903-c574-4abf-9f11-4fc58e0e917b
+		summarizeBy: none
+		sourceColumn: cas_confirmes
+
+	column deces
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 314beb22-0837-4976-9d3a-38b1b78c5ae5
+		summarizeBy: none
+		sourceColumn: deces
+
+	column personnes_vaccinees
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 895ccec6-5987-45ca-b874-f3385e79ca9f
+		summarizeBy: none
+		sourceColumn: personnes_vaccinees
+
+	column debut
+		dataType: string
+		lineageTag: 79793244-8cdb-4097-993d-33ec765f514d
+		summarizeBy: none
+		sourceColumn: debut
+
+	column fin
+		dataType: string
+		lineageTag: 6af63417-1221-46e7-b901-728ebafbc12c
+		summarizeBy: none
+		sourceColumn: fin
+
+	partition covid_ci_kpi = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\fresnel\Desktop\Dashboards pour Claude\donnees\cote-divoire\covid_ci_kpi.csv"), [Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"cas_confirmes", type number}, {"deces", type number}, {"personnes_vaccinees", type number}, {"debut", type text}, {"fin", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

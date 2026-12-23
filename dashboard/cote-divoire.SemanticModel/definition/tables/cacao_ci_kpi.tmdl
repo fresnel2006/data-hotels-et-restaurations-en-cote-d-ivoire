@@ -1,0 +1,60 @@
+table cacao_ci_kpi
+	lineageTag: 46742f9f-145c-4977-b35e-2864b9bc374a
+
+	measure 'Tonnes exportées' = MAX(cacao_ci_kpi[volume_total_tonnes])
+		formatString: #,0.00
+		lineageTag: 6d3a7b73-1cdc-4eeb-a319-f828eca1fc28
+
+	measure 'Pays de destination' = MAX(cacao_ci_kpi[pays_destination])
+		formatString: #,0
+		lineageTag: cfc28ecf-123a-437d-af65-f799f5bea48b
+
+	measure 'Groupes de négoce' = MAX(cacao_ci_kpi[groupes_negoce])
+		formatString: #,0
+		lineageTag: 3df324d5-9247-47c1-a93d-62d53a7617f5
+
+	column volume_total_tonnes
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 315429c3-f5ab-4049-8bef-4d7b0f3b59be
+		summarizeBy: none
+		sourceColumn: volume_total_tonnes
+
+	column pays_destination
+		dataType: double
+		formatString: #,0.##
+		lineageTag: fe3b3e4b-680e-4d19-bb16-eee38498a6fb
+		summarizeBy: none
+		sourceColumn: pays_destination
+
+	column groupes_negoce
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 678119d8-1082-42a8-8449-aff31c8d78f8
+		summarizeBy: none
+		sourceColumn: groupes_negoce
+
+	column debut
+		dataType: string
+		lineageTag: 9a81b4f4-9fd2-4e61-a797-fa1e1308ee56
+		summarizeBy: none
+		sourceColumn: debut
+
+	column fin
+		dataType: string
+		lineageTag: 74ad053e-97e0-46e3-a650-c451ac8bda51
+		summarizeBy: none
+		sourceColumn: fin
+
+	partition cacao_ci_kpi = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\fresnel\Desktop\Dashboards pour Claude\donnees\cote-divoire\cacao_ci_kpi.csv"), [Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"volume_total_tonnes", type number}, {"pays_destination", type number}, {"groupes_negoce", type number}, {"debut", type text}, {"fin", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

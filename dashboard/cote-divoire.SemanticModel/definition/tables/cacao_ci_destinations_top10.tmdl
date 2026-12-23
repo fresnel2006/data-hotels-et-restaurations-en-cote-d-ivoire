@@ -1,0 +1,32 @@
+table cacao_ci_destinations_top10
+	lineageTag: 91a2477f-1ac2-4a4e-b080-1a71488cb71a
+
+	measure 'Volume par pays (tonnes)' = SUM(cacao_ci_destinations_top10[volume_tonnes])
+		formatString: #,0
+		lineageTag: 0bca8e34-0f9b-48d6-9188-50df4e1a0771
+
+	column pays
+		dataType: string
+		lineageTag: 20812045-e232-4316-8008-6833b5bac636
+		summarizeBy: none
+		sourceColumn: pays
+
+	column volume_tonnes
+		dataType: double
+		formatString: #,0.##
+		lineageTag: f64100a4-aeec-49bd-96c7-7fc6c8415e54
+		summarizeBy: none
+		sourceColumn: volume_tonnes
+
+	partition cacao_ci_destinations_top10 = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\fresnel\Desktop\Dashboards pour Claude\donnees\cote-divoire\cacao_ci_destinations_top10.csv"), [Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"pays", type text}, {"volume_tonnes", type number}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
